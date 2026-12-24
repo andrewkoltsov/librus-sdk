@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { combineAbortSignals } from "../src/sdk/requestTimeout.js";
@@ -98,8 +98,8 @@ describe("combineAbortSignals", () => {
 });
 
 describe("combineAbortSignals — property", () => {
-  it("aborts exactly once with the first reason for any abort ordering", () => {
-    fc.assert(
+  it("aborts exactly once with the first reason for any abort ordering", async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom("timeout", "upstream"),
         fc.string(),
