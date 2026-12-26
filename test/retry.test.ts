@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LibrusConfigurationError } from "../src/sdk/models/errors.js";
@@ -467,8 +467,8 @@ describe("SynergiaApiClient retry wiring", () => {
 });
 
 describe("retry timing properties", () => {
-  it("keeps every backoff delay within its capped bound for random configs", () => {
-    fc.assert(
+  it("keeps every backoff delay within its capped bound for random configs", async () => {
+    await fc.assert(
       fc.property(
         fc.record({
           baseDelayMs: fc.integer({ min: 1, max: 2_000 }),
@@ -490,8 +490,8 @@ describe("retry timing properties", () => {
     );
   });
 
-  it("bounds total backoff by the sum of per-attempt caps", () => {
-    fc.assert(
+  it("bounds total backoff by the sum of per-attempt caps", async () => {
+    await fc.assert(
       fc.property(
         fc.record({
           baseDelayMs: fc.integer({ min: 1, max: 1_000 }),

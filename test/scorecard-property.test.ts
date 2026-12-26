@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { extractPortalCsrfToken } from "../src/sdk/auth/csrf.js";
@@ -27,8 +27,8 @@ const queryValueArbitrary = fc.oneof(
 );
 
 describe("Scorecard-oriented property coverage", () => {
-  it("extracts CSRF tokens from nested malformed portal markup", () => {
-    fc.assert(
+  it("extracts CSRF tokens from nested malformed portal markup", async () => {
+    await fc.assert(
       fc.property(safeIdentifierArbitrary, (token) => {
         const html = `<main><section><form><div><input value="${token}" name="_token" type="hidden"></section>`;
 
@@ -38,8 +38,8 @@ describe("Scorecard-oriented property coverage", () => {
     );
   });
 
-  it("rejects generated portal markup when the _token input is missing", () => {
-    fc.assert(
+  it("rejects generated portal markup when the _token input is missing", async () => {
+    await fc.assert(
       fc.property(
         safeIdentifierArbitrary.filter((name) => name !== "_token"),
         safeIdentifierArbitrary,
@@ -55,8 +55,8 @@ describe("Scorecard-oriented property coverage", () => {
     );
   });
 
-  it("normalizes generated endpoint paths with arbitrary leading slashes", () => {
-    fc.assert(
+  it("normalizes generated endpoint paths with arbitrary leading slashes", async () => {
+    await fc.assert(
       fc.property(
         safePathArbitrary,
         fc.integer({ min: 0, max: 5 }),
@@ -75,8 +75,8 @@ describe("Scorecard-oriented property coverage", () => {
     );
   });
 
-  it("omits only nullish query values when building generated endpoints", () => {
-    fc.assert(
+  it("omits only nullish query values when building generated endpoints", async () => {
+    await fc.assert(
       fc.property(
         safePathArbitrary,
         fc.record({
@@ -103,8 +103,8 @@ describe("Scorecard-oriented property coverage", () => {
     );
   });
 
-  it("accepts generated positive integer timeout strings", () => {
-    fc.assert(
+  it("accepts generated positive integer timeout strings", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: Number.MAX_SAFE_INTEGER }), (n) => {
         expect(parseRequestTimeoutMsFromEnv(String(n))).toBe(n);
       }),
@@ -112,8 +112,8 @@ describe("Scorecard-oriented property coverage", () => {
     );
   });
 
-  it("rejects or parses arbitrary timeout strings consistently", () => {
-    fc.assert(
+  it("rejects or parses arbitrary timeout strings consistently", async () => {
+    await fc.assert(
       fc.property(fc.string(), (rawValue) => {
         const trimmedValue = rawValue.trim();
 
